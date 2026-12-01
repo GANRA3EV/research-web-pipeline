@@ -9,6 +9,7 @@ import time
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
+
 from .backends import fetch
 from .extract import extract
 from .storage import write_xlsx
@@ -39,8 +40,13 @@ def run(config: dict, output: Path, fetcher=fetch) -> dict:
             versions[package] = importlib.metadata.version(package)
         except importlib.metadata.PackageNotFoundError:
             versions[package] = None
-    manifest = {"started_utc": utc_now(), "python": platform.python_version(),
-                "os": platform.platform(), "packages": versions, "config": config}
+    manifest = {
+        "started_utc": utc_now(),
+        "python": platform.python_version(),
+        "os": platform.platform(),
+        "packages": versions,
+        "config": config,
+    }
     manifest["installed_distributions"] = dict(sorted(
         (dist.metadata["Name"], dist.version) for dist in importlib.metadata.distributions()
         if dist.metadata["Name"]
